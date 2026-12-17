@@ -8,6 +8,7 @@ import { useDemo } from "@/lib/use-demo";
 import { PageHeader } from "@/components/layout/page-header";
 import { Field, inputClass, DemoNote, PHONE_PATTERN } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { useLang, locale, orderedDishName } from "@/lib/i18n";
 
 const to12h = (t: string) => {
   const [h, m] = t.split(":").map(Number);
@@ -15,6 +16,7 @@ const to12h = (t: string) => {
 };
 
 function SignIn({ onDone }: { onDone: (p: DemoProfile) => void }) {
+  const { t } = useLang();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
@@ -38,9 +40,9 @@ function SignIn({ onDone }: { onDone: (p: DemoProfile) => void }) {
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-cream">
         <User className="h-6 w-6 text-forest" />
       </div>
-      <h2 className="mt-4 text-center font-heading text-2xl text-forest">Welcome to Malis</h2>
+      <h2 className="mt-4 text-center font-heading text-2xl text-forest">{t("Welcome to Malis")}</h2>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Sign in to see your orders and reservations, and to fill in your details faster.
+        {t("Sign in to see your orders and reservations, and to fill in your details faster.")}
       </p>
       <div className="mt-6 space-y-4">
         <Field label="Name" htmlFor="a-name" error={errors.name}>
@@ -60,7 +62,7 @@ function SignIn({ onDone }: { onDone: (p: DemoProfile) => void }) {
         </Field>
       </div>
       <Button type="submit" className="mt-6 h-11 w-full bg-forest text-cream hover:bg-forest-light">
-        Continue
+        {t("Continue")}
       </Button>
       <div className="mt-4">
         <DemoNote>Demo sign-in — no password or verification; details stay in this browser.</DemoNote>
@@ -77,10 +79,11 @@ export default function AccountPage() {
   const { value: orders } = useDemo(() => demoStore.orders(), [version]);
 
   const me = profile === undefined ? stored : profile;
+  const { t, lang } = useLang();
 
   return (
     <>
-      <PageHeader eyebrow="Malis" title={me ? `Hello, ${me.name.split(" ")[0]}` : "Your Account"} />
+      <PageHeader eyebrow="Malis" title={me ? t("Hello, {name}", { name: me.name.split(" ")[0] }) : "Your Account"} />
 
       <div className="mx-auto max-w-3xl px-5 py-10 md:px-6">
         {!ready ? (
@@ -111,15 +114,15 @@ export default function AccountPage() {
                 }}
                 className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-forest hover:bg-cream"
               >
-                <LogOut className="h-3.5 w-3.5" /> Sign out
+                <LogOut className="h-3.5 w-3.5" /> {t("Sign out")}
               </button>
             </div>
 
             <section>
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">Reservations</h2>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">{t("Reservations")}</h2>
                 <Link href="/reservations" className="text-xs font-medium text-gold-dark hover:underline">
-                  New reservation
+                  {t("New reservation")}
                 </Link>
               </div>
               {reservations && reservations.length > 0 ? (
@@ -129,40 +132,40 @@ export default function AccountPage() {
                       <CalendarDays className="h-5 w-5 shrink-0 text-gold-dark" />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-forest">
-                          {new Date(`${r.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} ·{" "}
+                          {new Date(`${r.date}T00:00:00`).toLocaleDateString(locale(lang), { weekday: "short", day: "numeric", month: "short" })} ·{" "}
                           {to12h(r.time)}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {r.guests} {r.guests === 1 ? "guest" : "guests"} · {r.id}
+                          {t(r.guests === 1 ? "{n} guest" : "{n} guests", { n: r.guests })} · {r.id}
                         </p>
                       </div>
                       <button
                         onClick={() => {
-                          if (confirm("Cancel this reservation?")) {
+                          if (confirm(t("Cancel this reservation?"))) {
                             demoStore.cancelReservation(r.id);
                             setVersion((v) => v + 1);
                           }
                         }}
                         className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-red-50 hover:text-red-600"
                       >
-                        <X className="h-3.5 w-3.5" /> Cancel
+                        <X className="h-3.5 w-3.5" /> {t("Cancel")}
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="mt-3 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                  No reservations yet.
+                  {t("No reservations yet.")}
                 </p>
               )}
             </section>
 
             <section>
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">Recent orders</h2>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">{t("Recent orders")}</h2>
                 {orders && orders.length > 0 && (
                   <Link href="/account/orders" className="text-xs font-medium text-gold-dark hover:underline">
-                    View all
+                    {t("View all")}
                   </Link>
                 )}
               </div>
@@ -175,7 +178,8 @@ export default function AccountPage() {
                         <div className="min-w-0 flex-1">
                           <p className="font-mono text-sm font-semibold text-forest">{o.id}</p>
                           <p className="truncate text-xs text-muted-foreground">
-                            {ORDER_TYPE_LABEL[o.type]} · {formatDate(o.createdAt)} · {o.items.map((i) => i.name).join(", ")}
+                            {t(ORDER_TYPE_LABEL[o.type])} · {formatDate(o.createdAt, lang)} ·{" "}
+                            {o.items.map((i) => orderedDishName(i.id, i.name, lang)).join(", ")}
                           </p>
                         </div>
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -185,9 +189,9 @@ export default function AccountPage() {
                 </ul>
               ) : (
                 <div className="mt-3 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                  No orders yet.{" "}
+                  {t("No orders yet.")}{" "}
                   <Link href="/menu" className="font-medium text-gold-dark hover:underline">
-                    Browse the menu
+                    {t("Browse the menu")}
                   </Link>
                 </div>
               )}

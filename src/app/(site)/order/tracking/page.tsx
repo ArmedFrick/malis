@@ -10,6 +10,7 @@ import { useDemo } from "@/lib/use-demo";
 import { PageHeader } from "@/components/layout/page-header";
 import { inputClass, DemoNote } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
+import { useLang, orderedDishName } from "@/lib/i18n";
 
 const STEPS = {
   pickup: [
@@ -33,6 +34,7 @@ const STEPS = {
 const STEP_MS = 6000;
 
 function Tracker({ order }: { order: DemoOrder }) {
+  const { t, lang } = useLang();
   const steps = STEPS[order.type];
   const elapsed = () => Math.floor((Date.now() - new Date(order.createdAt).getTime()) / STEP_MS);
   const [current, setCurrent] = useState(() => Math.min(elapsed(), steps.length - 1));
@@ -65,9 +67,9 @@ function Tracker({ order }: { order: DemoOrder }) {
                 )}
               </div>
               <div className="pt-2">
-                <p className={`text-sm font-medium ${reached ? "text-forest" : "text-muted-foreground"}`}>{step.label}</p>
-                {i === current && !done && <p className="mt-0.5 animate-pulse text-xs text-gold-dark">In progress…</p>}
-                {i === current && done && <p className="mt-0.5 text-xs text-gold-dark">Complete</p>}
+                <p className={`text-sm font-medium ${reached ? "text-forest" : "text-muted-foreground"}`}>{t(step.label)}</p>
+                {i === current && !done && <p className="mt-0.5 animate-pulse text-xs text-gold-dark">{t("In progress…")}</p>}
+                {i === current && done && <p className="mt-0.5 text-xs text-gold-dark">{t("Complete")}</p>}
               </div>
             </li>
           );
@@ -76,19 +78,20 @@ function Tracker({ order }: { order: DemoOrder }) {
 
       <div className="mt-6 rounded-2xl border border-border bg-ivory p-5 text-sm">
         <p className="text-xs font-medium uppercase tracking-wider text-forest">
-          {ORDER_TYPE_LABEL[order.type]} · {formatDate(order.createdAt)}
+          {t(ORDER_TYPE_LABEL[order.type])} · {formatDate(order.createdAt, lang)}
         </p>
         <ul className="mt-2 space-y-1 text-muted-foreground">
           {order.items.map((i) => (
             <li key={i.id}>
-              {i.quantity} × {i.name}
+              {i.quantity} × {orderedDishName(i.id, i.name, lang)}
             </li>
           ))}
         </ul>
         <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-          {order.type === "pickup" && <>Collect at {RESTAURANT.address}.</>}
-          {order.type === "delivery" && <>Delivering to {order.address}.</>}
-          {order.type === "dine-in" && <>Table {order.table?.padStart(2, "0")} — ask staff if you need anything.</>}
+          {order.type === "pickup" && t("Collect at {place}.", { place: t(RESTAURANT.address) })}
+          {order.type === "delivery" && t("Delivering to {place}.", { place: order.address ?? "" })}
+          {order.type === "dine-in" &&
+            t("Table {n} — ask staff if you need anything.", { n: order.table?.padStart(2, "0") ?? "" })}
         </p>
       </div>
     </>
@@ -97,6 +100,7 @@ function Tracker({ order }: { order: DemoOrder }) {
 
 function Lookup() {
   const router = useRouter();
+  const { t, lang } = useLang();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const { value: recent } = useDemo(() => demoStore.orders().slice(0, 5));
@@ -108,12 +112,12 @@ function Lookup() {
           e.preventDefault();
           const id = code.trim().toUpperCase();
           if (demoStore.order(id)) router.push(`/order/tracking?id=${id}`);
-          else setError("No order with that number on this device.");
+          else setError(t("No order with that number on this device."));
         }}
         className="rounded-2xl border border-border bg-white p-6"
       >
         <label htmlFor="code" className="text-xs font-medium uppercase tracking-wider text-forest">
-          Order number
+          {t("Order number")}
         </label>
         <div className="mt-2 flex gap-2">
           <input
@@ -128,7 +132,7 @@ function Lookup() {
           />
           <Button type="submit" className="h-auto bg-forest px-5 text-cream hover:bg-forest-light">
             <Search className="h-4 w-4" />
-            <span className="sr-only">Find order</span>
+            <span className="sr-only">{t("Find order")}</span>
           </Button>
         </div>
         {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
@@ -136,14 +140,14 @@ function Lookup() {
 
       {recent && recent.length > 0 && (
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">Recent orders on this device</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-forest">{t("Recent orders on this device")}</h2>
           <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-white">
             {recent.map((o) => (
               <li key={o.id}>
                 <Link href={`/order/tracking?id=${o.id}`} className="flex items-center justify-between p-4 hover:bg-cream/50">
                   <span className="font-mono text-sm font-semibold text-forest">{o.id}</span>
                   <span className="text-xs text-muted-foreground">
-                    {ORDER_TYPE_LABEL[o.type]} · {formatDate(o.createdAt)}
+                    {t(ORDER_TYPE_LABEL[o.type])} · {formatDate(o.createdAt, lang)}
                   </span>
                 </Link>
               </li>
@@ -158,10 +162,11 @@ function Lookup() {
 export default function OrderTrackingPage() {
   const id = useSearchParams().get("id");
   const { value: order, ready } = useDemo(() => (id ? demoStore.order(id) : null), [id]);
+  const { t } = useLang();
 
   return (
     <>
-      <PageHeader eyebrow={order ? `Order ${order.id}` : "Orders"} title="Track your order" />
+      <PageHeader eyebrow={order ? t("Order {id}", { id: order.id }) : "Orders"} title="Track your order" />
       <div className="mx-auto max-w-lg px-5 py-10">
         {!ready ? (
           <div className="h-64" />
@@ -171,7 +176,7 @@ export default function OrderTrackingPage() {
           <>
             {id && (
               <p className="mb-6 rounded-xl bg-cream px-4 py-3 text-sm text-forest">
-                We couldn&apos;t find order <strong>{id}</strong> on this device.
+                {t("We couldn't find order {id} on this device.", { id })}
               </p>
             )}
             <Lookup />

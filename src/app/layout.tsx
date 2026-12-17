@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { DM_Sans, Playfair_Display } from "next/font/google";
+import { DM_Sans, Playfair_Display, Kantumruy_Pro, Noto_Serif_Khmer } from "next/font/google";
 import { CartProvider } from "@/lib/cart-context";
+import { LanguageProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -11,6 +12,16 @@ const dmSans = DM_Sans({
 const playfair = Playfair_Display({
   variable: "--font-heading",
   subsets: ["latin"],
+});
+
+const kantumruy = Kantumruy_Pro({
+  variable: "--font-khmer",
+  subsets: ["khmer"],
+});
+
+const notoSerifKhmer = Noto_Serif_Khmer({
+  variable: "--font-khmer-heading",
+  subsets: ["khmer"],
 });
 
 export const metadata: Metadata = {
@@ -27,10 +38,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${playfair.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${playfair.variable} ${kantumruy.variable} ${notoSerifKhmer.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <CartProvider>{children}</CartProvider>
+        <LanguageProvider>
+          <CartProvider>{children}</CartProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

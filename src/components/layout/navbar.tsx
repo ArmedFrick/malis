@@ -7,6 +7,7 @@ import { Menu, X, ShoppingBag, User } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { useLang, LanguageSwitch } from "@/lib/i18n";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -22,10 +23,11 @@ function isActive(pathname: string, href: string) {
 
 function CartLink() {
   const { totalItems } = useCart();
+  const { t } = useLang();
   return (
     <Link
       href="/cart"
-      aria-label={`Your order, ${totalItems} ${totalItems === 1 ? "item" : "items"}`}
+      aria-label={t("Your order, {n} items", { n: totalItems })}
       className="relative rounded-full p-2 text-forest transition-colors hover:bg-cream"
     >
       <ShoppingBag className="h-5 w-5" />
@@ -41,6 +43,7 @@ function CartLink() {
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { t } = useLang();
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -75,16 +78,17 @@ export function Navbar() {
                     : "text-forest/60"
                 )}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center gap-1 lg:gap-2">
+          <LanguageSwitch className="mr-1" />
           <Link
             href="/account"
-            aria-label="Account"
+            aria-label={t("Account")}
             className={cn(
               "hidden rounded-full p-2 transition-colors hover:bg-cream lg:block",
               isActive(pathname, "/account") ? "text-forest" : "text-forest/60"
@@ -97,12 +101,12 @@ export function Navbar() {
             href="/menu"
             className="ml-2 hidden rounded-lg bg-forest px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-forest-light lg:block"
           >
-            Order Now
+            {t("Order Now")}
           </Link>
           <button
             className="rounded-full p-2 text-forest hover:bg-cream lg:hidden"
             onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("Close menu") : t("Open menu")}
             aria-expanded={open}
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -123,7 +127,7 @@ export function Navbar() {
                     isActive(pathname, link.href) ? "text-gold-dark" : "text-forest"
                   )}
                 >
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               </li>
             ))}
@@ -132,7 +136,7 @@ export function Navbar() {
             href="/menu"
             className="mt-6 block w-full rounded-lg bg-forest py-3.5 text-center text-sm font-semibold text-cream hover:bg-forest-light"
           >
-            Order Now
+            {t("Order Now")}
           </Link>
         </div>
       )}

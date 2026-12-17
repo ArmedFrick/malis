@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n";
 
 export const inputClass =
   "w-full rounded-xl border border-border bg-ivory px-4 py-3 text-sm text-forest placeholder:text-muted-foreground/70 transition-colors focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/20 aria-[invalid=true]:border-red-400";
@@ -19,18 +22,19 @@ export function Field({
   children: ReactNode;
   className?: string;
 }) {
+  const { t } = useLang();
   return (
     <div className={className}>
       <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-forest">
-        {label}
+        {t(label)}
       </label>
       {children}
       {error ? (
         <p role="alert" className="mt-1.5 text-xs text-red-600">
-          {error}
+          {t(error)}
         </p>
       ) : hint ? (
-        <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{t(hint)}</p>
       ) : null}
     </div>
   );
@@ -47,6 +51,7 @@ export function SegmentedOption({
   children: ReactNode;
   className?: string;
 }) {
+  const { t } = useLang();
   return (
     <button
       type="button"
@@ -58,13 +63,18 @@ export function SegmentedOption({
         className
       )}
     >
-      {children}
+      {typeof children === "string" ? t(children) : children}
     </button>
   );
 }
 
 export function DemoNote({ children }: { children: ReactNode }) {
-  return <p className="text-center text-[11px] leading-relaxed text-muted-foreground">{children}</p>;
+  const { t } = useLang();
+  return (
+    <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+      {typeof children === "string" ? t(children) : children}
+    </p>
+  );
 }
 
 export const PHONE_PATTERN = /^\+?[0-9\s-]{8,16}$/;

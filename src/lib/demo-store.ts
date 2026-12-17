@@ -78,6 +78,6 @@ export const ORDER_TYPE_LABEL: Record<OrderType, string> = {
   delivery: "Delivery",
 };
 
-export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+export function formatDate(iso: string, lang: "en" | "km" = "en") {
+  return new Date(iso).toLocaleDateString(lang === "km" ? "km-KH" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
 }

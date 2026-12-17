@@ -9,11 +9,13 @@ import { demoStore, formatDate, ORDER_TYPE_LABEL, type DemoOrder } from "@/lib/d
 import { useDemo } from "@/lib/use-demo";
 import { PageHeader } from "@/components/layout/page-header";
 import { DemoNote } from "@/components/ui/field";
+import { useLang, orderedDishName } from "@/lib/i18n";
 
 export default function OrderHistoryPage() {
   const router = useRouter();
   const { addItem, setOrderType } = useCart();
   const { value: orders, ready } = useDemo(() => demoStore.orders());
+  const { t, lang } = useLang();
 
   const reorder = (o: DemoOrder) => {
     for (const line of o.items) {
@@ -29,7 +31,7 @@ export default function OrderHistoryPage() {
       <PageHeader eyebrow="My Account" title="Order History" />
       <div className="mx-auto max-w-3xl px-5 py-10 md:px-6">
         <Link href="/account" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-forest">
-          <ArrowLeft className="h-4 w-4" /> Back to account
+          <ArrowLeft className="h-4 w-4" /> {t("Back to account")}
         </Link>
 
         {!ready ? (
@@ -41,17 +43,17 @@ export default function OrderHistoryPage() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-mono text-sm font-semibold tracking-wider text-forest">{o.id}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(o.createdAt)}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{formatDate(o.createdAt, lang)}</p>
                   </div>
                   <span className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-forest/70">
-                    {ORDER_TYPE_LABEL[o.type]}
-                    {o.table ? ` · Table ${o.table.padStart(2, "0")}` : ""}
+                    {t(ORDER_TYPE_LABEL[o.type])}
+                    {o.table ? ` · ${t("Table {n}", { n: o.table.padStart(2, "0") })}` : ""}
                   </span>
                 </div>
                 <ul className="mt-3 space-y-0.5 text-sm text-muted-foreground">
                   {o.items.map((i) => (
                     <li key={i.id}>
-                      {i.quantity} × {i.name}
+                      {i.quantity} × {orderedDishName(i.id, i.name, lang)}
                     </li>
                   ))}
                 </ul>
@@ -60,13 +62,13 @@ export default function OrderHistoryPage() {
                     href={`/order/tracking?id=${o.id}`}
                     className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-forest hover:bg-cream"
                   >
-                    View status
+                    {t("View status")}
                   </Link>
                   <button
                     onClick={() => reorder(o)}
                     className="flex items-center gap-1.5 rounded-lg bg-forest px-3 py-2 text-xs font-medium text-cream hover:bg-forest-light"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" /> Reorder
+                    <RotateCcw className="h-3.5 w-3.5" /> {t("Reorder")}
                   </button>
                 </div>
               </li>
@@ -74,10 +76,10 @@ export default function OrderHistoryPage() {
           </ul>
         ) : (
           <div className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center">
-            <p className="font-heading text-xl text-forest">No orders yet</p>
-            <p className="mt-2 text-sm text-muted-foreground">Orders you place on this device will appear here.</p>
+            <p className="font-heading text-xl text-forest">{t("No orders yet")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("Orders you place on this device will appear here.")}</p>
             <Link href="/menu" className="mt-5 inline-block rounded-lg bg-forest px-5 py-2.5 text-sm font-semibold text-cream">
-              Browse Menu
+              {t("Browse Menu")}
             </Link>
           </div>
         )}

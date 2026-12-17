@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Field, inputClass, DemoNote, PHONE_PATTERN } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLang, locale, type Lang } from "@/lib/i18n";
 
 const LUNCH = ["11:30", "12:00", "12:30", "13:00", "13:30"];
 const DINNER = ["17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
@@ -21,12 +22,13 @@ const to12h = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
 };
-const longDate = (d: string) =>
-  new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const longDate = (d: string, lang: Lang) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "long" });
 
 type Errors = Partial<Record<"date" | "time" | "name" | "phone", string>>;
 
 export default function ReservationsPage() {
+  const { t, lang } = useLang();
   const { value: now } = useDemo(() => new Date());
   const { value: profile } = useDemo(() => demoStore.profile());
 
@@ -83,25 +85,25 @@ export default function ReservationsPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gold/15">
           <Check className="h-8 w-8 text-gold-dark" />
         </div>
-        <h1 className="mt-6 font-heading text-3xl text-forest">Request received</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Thank you, {confirmed.name}. Reference {confirmed.id}</p>
+        <h1 className="mt-6 font-heading text-3xl text-forest">{t("Request received")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("Thank you, {name}. Reference {id}", { name: confirmed.name, id: confirmed.id })}</p>
         <div className="mt-8 divide-y divide-border rounded-2xl border border-border bg-white text-left">
           {[
-            { icon: CalendarDays, label: "Date", value: longDate(confirmed.date) },
+            { icon: CalendarDays, label: "Date", value: longDate(confirmed.date, lang) },
             { icon: Clock, label: "Time", value: to12h(confirmed.time) },
-            { icon: Users, label: "Guests", value: `${confirmed.guests} ${confirmed.guests === 1 ? "guest" : "guests"}` },
+            { icon: Users, label: "Guests", value: t(confirmed.guests === 1 ? "{n} guest" : "{n} guests", { n: confirmed.guests }) },
           ].map((r) => (
             <div key={r.label} className="flex items-center gap-3 p-4">
               <r.icon className="h-4 w-4 text-gold-dark" />
-              <span className="w-20 text-xs font-medium uppercase tracking-wider text-forest">{r.label}</span>
+              <span className="w-20 text-xs font-medium uppercase tracking-wider text-forest">{t(r.label)}</span>
               <span className="text-sm text-muted-foreground">{r.value}</span>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">In a live system the restaurant would confirm by phone.</p>
+        <p className="mt-4 text-xs text-muted-foreground">{t("In a live system the restaurant would confirm by phone.")}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link href="/account" className="rounded-lg bg-forest px-6 py-3 text-sm font-semibold text-cream hover:bg-forest-light">
-            View in My Account
+            {t("View in My Account")}
           </Link>
           <button
             onClick={() => {
@@ -112,7 +114,7 @@ export default function ReservationsPage() {
             }}
             className="rounded-lg border border-border px-6 py-3 text-sm font-semibold text-forest hover:bg-cream"
           >
-            Make another booking
+            {t("Make another booking")}
           </button>
         </div>
         <div className="mt-8">
@@ -125,7 +127,7 @@ export default function ReservationsPage() {
   return (
     <>
       <PageHeader eyebrow={RESTAURANT.fullName} title="Reserve a Table">
-        Request a table for lunch or dinner. For groups larger than 8 or private events, please call us.
+        {t("Request a table for lunch or dinner. For groups larger than 8 or private events, please call us.")}
       </PageHeader>
 
       <div className="mx-auto grid max-w-5xl gap-10 px-5 py-10 md:px-6 lg:grid-cols-[1fr_300px]">
@@ -147,14 +149,14 @@ export default function ReservationsPage() {
           </Field>
 
           <fieldset>
-            <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-forest">Time</legend>
-            {!date && <p className="mb-3 text-xs text-muted-foreground">Choose a date first.</p>}
+            <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-forest">{t("Time")}</legend>
+            {!date && <p className="mb-3 text-xs text-muted-foreground">{t("Choose a date first.")}</p>}
             {[
               { label: "Lunch", slots: LUNCH },
               { label: "Dinner", slots: DINNER },
             ].map((g) => (
               <div key={g.label} className="mb-4">
-                <p className="mb-2 text-[11px] text-muted-foreground">{g.label}</p>
+                <p className="mb-2 text-[11px] text-muted-foreground">{t(g.label)}</p>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {g.slots.map((t) => {
                     const disabled = !date || isPast(t);
@@ -178,11 +180,11 @@ export default function ReservationsPage() {
                 </div>
               </div>
             ))}
-            {errors.time && <p className="text-xs text-red-600">{errors.time}</p>}
+            {errors.time && <p className="text-xs text-red-600">{t(errors.time)}</p>}
           </fieldset>
 
           <fieldset>
-            <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-forest">Guests</legend>
+            <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-forest">{t("Guests")}</legend>
             <div className="flex flex-wrap gap-2">
               {GUESTS.map((n) => (
                 <button
@@ -225,7 +227,7 @@ export default function ReservationsPage() {
                 id="r-notes"
                 rows={3}
                 maxLength={300}
-                placeholder="Occasion, seating preference, high chair…"
+                placeholder={t("Occasion, seating preference, high chair…")}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className={`${inputClass} resize-none`}
@@ -234,18 +236,18 @@ export default function ReservationsPage() {
           </div>
 
           <Button type="submit" className="h-12 w-full bg-forest text-sm text-cream hover:bg-forest-light">
-            Request Reservation
+            {t("Request Reservation")}
           </Button>
           <DemoNote>This is a simulated booking — no real reservation will be made.</DemoNote>
         </form>
 
         <aside className="h-fit space-y-5 rounded-2xl bg-forest p-6 text-cream lg:sticky lg:top-24">
-          <h2 className="font-heading text-xl text-white">Good to know</h2>
+          <h2 className="font-heading text-xl text-white">{t("Good to know")}</h2>
           <ul className="space-y-3 text-sm text-cream/70">
             {RESTAURANT.hours.map((h) => (
               <li key={h.day} className="flex justify-between gap-4 border-b border-cream/10 pb-3">
-                <span>{h.day}</span>
-                <span className="text-right text-cream/50">{h.time}</span>
+                <span>{t(h.day)}</span>
+                <span className="text-right text-cream/50">{t(h.time)}</span>
               </li>
             ))}
           </ul>
@@ -253,9 +255,9 @@ export default function ReservationsPage() {
             href={`tel:${RESTAURANT.phone.replace(/\s/g, "")}`}
             className="flex items-center gap-2 text-sm font-medium text-gold hover:underline"
           >
-            <Phone className="h-4 w-4" /> Larger group? Call {RESTAURANT.phone}
+            <Phone className="h-4 w-4" /> {t("Larger group? Call {phone}", { phone: RESTAURANT.phone })}
           </a>
-          <p className="text-[11px] leading-relaxed text-cream/40">{RESTAURANT.detailsNote}</p>
+          <p className="text-[11px] leading-relaxed text-cream/40">{t(RESTAURANT.detailsNote)}</p>
         </aside>
       </div>
     </>

@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart-context";
 import { PageHeader } from "@/components/layout/page-header";
 import { SegmentedOption } from "@/components/ui/field";
 import { DishModal, AddedToast } from "@/components/menu/dish-modal";
+import { useLang, dishName, dishAltName, dishDescription, categoryName } from "@/lib/i18n";
 
 export default function MenuPage() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function MenuPage() {
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const { addItem, totalItems } = useCart();
+  const { t, lang } = useLang();
 
   const setParam = useCallback(
     (key: string, value: string | null) => {
@@ -41,21 +43,24 @@ export default function MenuPage() {
     return MENU_ITEMS.filter(
       (i) =>
         (activeCategory === "all" || i.category === activeCategory) &&
-        (!q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.nameKh?.includes(q))
+        (!q ||
+          i.name.toLowerCase().includes(q) ||
+          i.description.toLowerCase().includes(q) ||
+          i.nameKh?.includes(q) ||
+          i.descriptionKh?.includes(q))
     );
   }, [activeCategory, search]);
 
   const handleAdd = (dish: MenuItem, qty: number, notes: string) => {
     addItem(dish, qty, notes);
     closeDish();
-    setToast(dish.name);
+    setToast(dishName(dish, lang));
   };
 
   return (
     <>
       <PageHeader eyebrow="Our Menu" title="Authentic Khmer Cuisine">
-        Browse dishes, choose what you&apos;d like, and order for pickup or delivery — or scan the QR code at your
-        table to order while dining in.
+        {t("Browse dishes, choose what you'd like, and order for pickup or delivery — or scan the QR code at your table to order while dining in.")}
       </PageHeader>
 
       <div className="sticky top-[65px] z-30 border-b border-border bg-white/95 backdrop-blur-sm">
@@ -64,8 +69,8 @@ export default function MenuPage() {
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
-              aria-label="Search dishes"
-              placeholder="Search dishes, e.g. amok"
+              aria-label={t("Search dishes")}
+              placeholder={t("Search dishes, e.g. amok")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-border bg-ivory py-2.5 pl-11 pr-10 text-sm text-forest placeholder:text-muted-foreground focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
@@ -73,7 +78,7 @@ export default function MenuPage() {
             {search && (
               <button
                 onClick={() => setSearch("")}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-cream"
               >
                 <X className="h-4 w-4" />
@@ -91,7 +96,7 @@ export default function MenuPage() {
                 onClick={() => setParam("category", cat.slug)}
                 className="shrink-0"
               >
-                {cat.name}
+                {categoryName(cat.slug, lang)}
               </SegmentedOption>
             ))}
           </div>
@@ -100,8 +105,8 @@ export default function MenuPage() {
 
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-8 md:px-6 md:pb-16">
         <p className="text-xs text-muted-foreground">
-          {filteredItems.length} {filteredItems.length === 1 ? "dish" : "dishes"}
-          {search && <> matching &ldquo;{search}&rdquo;</>}
+          {t(filteredItems.length === 1 ? "{n} dish" : "{n} dishes", { n: filteredItems.length })}
+          {search && <> {t("matching “{q}”", { q: search })}</>}
         </p>
 
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,32 +119,32 @@ export default function MenuPage() {
               <div className="relative aspect-[4/3] overflow-hidden">
                 <Image
                   src={item.image}
-                  alt={item.name}
+                  alt={dishName(item, lang)}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {item.badge && (
                   <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-forest">
-                    {item.badge}
+                    {t(item.badge)}
                   </span>
                 )}
                 {!item.available && (
                   <div className="absolute inset-0 flex items-center justify-center bg-forest/60">
                     <span className="rounded-full bg-white/90 px-4 py-1.5 text-xs font-semibold text-forest">
-                      Currently unavailable
+                      {t("Currently unavailable")}
                     </span>
                   </div>
                 )}
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-heading text-lg text-forest">{item.name}</h3>
-                {item.nameKh && <p className="mt-0.5 text-xs text-muted-foreground">{item.nameKh}</p>}
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-2">{item.description}</p>
+                <h3 className="font-heading text-lg text-forest">{dishName(item, lang)}</h3>
+                {dishAltName(item, lang) && <p className="mt-0.5 text-xs text-muted-foreground">{dishAltName(item, lang)}</p>}
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-2">{dishDescription(item, lang)}</p>
                 <div className="mt-auto flex items-center justify-between pt-4">
-                  <span className="text-[11px] italic text-muted-foreground">{item.priceNote}</span>
+                  <span className="text-[11px] italic text-muted-foreground">{t(item.priceNote ?? "Price available in restaurant")}</span>
                   <span className="rounded-full border border-forest/15 px-3 py-1 text-[11px] font-semibold text-forest transition-colors group-hover:bg-forest group-hover:text-cream">
-                    View &amp; add
+                    {t("View & add")}
                   </span>
                 </div>
               </div>
@@ -149,8 +154,8 @@ export default function MenuPage() {
 
         {filteredItems.length === 0 && (
           <div className="py-20 text-center">
-            <p className="font-heading text-xl text-forest">No dishes found</p>
-            <p className="mt-2 text-sm text-muted-foreground">Try a different word or browse all categories.</p>
+            <p className="font-heading text-xl text-forest">{t("No dishes found")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("Try a different word or browse all categories.")}</p>
             <button
               onClick={() => {
                 setSearch("");
@@ -158,13 +163,13 @@ export default function MenuPage() {
               }}
               className="mt-5 text-sm font-medium text-gold-dark underline underline-offset-4"
             >
-              Show all dishes
+              {t("Show all dishes")}
             </button>
           </div>
         )}
 
         <p className="mx-auto mt-12 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
-          {RESTAURANT.menuNote}
+          {t(RESTAURANT.menuNote)}
         </p>
       </div>
 
@@ -178,7 +183,7 @@ export default function MenuPage() {
               <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-gold px-1.5 text-xs font-bold text-forest">
                 {totalItems}
               </span>
-              View your order
+              {t("View your order")}
             </span>
             <ArrowRight className="h-4 w-4" />
           </Link>
